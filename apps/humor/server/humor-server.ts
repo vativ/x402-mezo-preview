@@ -30,7 +30,6 @@ const PORT = parseInt(process.env.PORT || "3000");
 const FACILITATOR_URL = process.env.FACILITATOR_URL || "https://facilitator.vativ.io";
 const PAYEE_ADDRESS = process.env.PAYEE_ADDRESS as `0x${string}`;
 const NETWORK = (process.env.NETWORK || "eip155:31611") as Network;
-const MUSD_ADDRESS = (process.env.MUSD_ADDRESS || "0x118917a40FAF1CD7a13dB0Ef56C86De7973Ac503") as `0x${string}`;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const JOKES_PATH = join(__dirname, "jokes.json");
@@ -51,6 +50,10 @@ const paywall = createPaywall()
 const app = express();
 app.use(cors({ origin: "*", exposedHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
 
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
 app.use(
   paymentMiddleware(
     {
@@ -59,10 +62,7 @@ app.use(
           scheme: "exact",
           network: NETWORK,
           payTo: PAYEE_ADDRESS,
-          price: {
-            amount: "1000000000000000", // 0.001 mUSD (18 decimals)
-            asset: MUSD_ADDRESS,
-          },
+          price: "$0.001",
           maxTimeoutSeconds: 300,
         },
         description: "Unlock a Bitcoin joke",
